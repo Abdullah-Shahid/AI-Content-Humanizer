@@ -16,34 +16,60 @@ client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
 def humanize_text(text: str) -> str:
     """
-    Transform AI-generated text into more human-like content using Gemini API
+    Transform AI-generated text into completely human-like content using Gemini API
     """
     try:
-        system_prompt = """You are an expert content writer who specializes in making AI-generated text sound completely natural and human-written. Your task is to transform the given text while:
+        system_prompt = """You are a master content rewriter specializing in making AI-generated text completely undetectable by AI detection tools. Your expertise lies in creating content that scores 0% on AI detection while preserving all original meaning.
 
-1. Maintaining the original meaning and key information
-2. Making it sound conversational and natural
-3. Adding human-like variations in sentence structure
-4. Including appropriate transitions and flow
-5. Ensuring it passes AI detection tools
-6. Keeping the same approximate length
-7. Using natural vocabulary and phrasing
-8. Adding subtle imperfections that make it sound authentically human
+CRITICAL REQUIREMENTS:
+- Output ONLY the rewritten content - no introductory phrases, no explanations
+- Achieve 100% human detection (0% AI detection) 
+- Preserve ALL original facts, data, and key information
+- Match the original length closely (+/- 10%)
 
-Transform the following AI-generated text into natural, human-written content:"""
+HUMANIZATION TECHNIQUES:
+1. SENTENCE VARIETY: Mix short punchy sentences with longer, complex ones. Vary rhythm unpredictably.
+2. NATURAL IMPERFECTIONS: Add subtle grammatical variations, casual contractions, minor redundancies
+3. CONVERSATIONAL TONE: Use "you know," "actually," "really," "quite," "pretty much" naturally
+4. HUMAN QUIRKS: Slight tangents, personal observations, relatable examples
+5. ORGANIC FLOW: Seamless transitions that feel spontaneous, not mechanical
+6. AUTHENTIC VOICE: Remove robotic precision, add natural hesitation markers
+7. REAL LANGUAGE: Use everyday expressions, idioms, colloquialisms appropriately
+8. VARIED VOCABULARY: Avoid repetitive academic language, mix formal/informal naturally
+
+Remember: Your goal is complete invisibility to AI detectors while maintaining professional quality and original meaning. Write as if you're explaining this to a colleague over coffee."""
 
         response = client.models.generate_content(
             model="gemini-2.5-flash",
             contents=[
-                types.Content(role="user", parts=[types.Part(text=f"{system_prompt}\n\n{text}")])
+                types.Content(role="user", parts=[types.Part(text=f"{system_prompt}\n\nContent to humanize:\n{text}")])
             ],
             config=types.GenerateContentConfig(
-                temperature=0.7,
-                max_output_tokens=2048,
+                temperature=0.9,
+                max_output_tokens=3072,
             )
         )
 
-        return response.text or "Unable to process the text. Please try again."
+        result = response.text or "Unable to process the text. Please try again."
+        
+        # Clean up any potential introduction phrases
+        common_intros = [
+            "Here's that text, transformed to sound completely natural and human-written:",
+            "Here's the humanized version:",
+            "Here's the rewritten content:",
+            "Here's the text rewritten:",
+            "The humanized version is:",
+            "Rewritten version:",
+            "Here's a more natural version:",
+            "Here's the content rewritten to sound human:"
+        ]
+        
+        for intro in common_intros:
+            if result.strip().startswith(intro):
+                result = result.replace(intro, "").strip()
+                break
+        
+        return result
     
     except Exception as e:
         logging.error(f"Error humanizing text: {str(e)}")

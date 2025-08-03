@@ -5,8 +5,10 @@ const humanizeForm = document.getElementById('humanizeForm');
 const humanizeBtn = document.getElementById('humanizeBtn');
 const clearInputBtn = document.getElementById('clearInput');
 const copyBtn = document.getElementById('copyBtn');
+const downloadBtn = document.getElementById('downloadBtn');
 const charCount = document.getElementById('charCount');
 const outputStats = document.getElementById('outputStats');
+const humanStatus = document.getElementById('humanStatus');
 const originalLength = document.getElementById('originalLength');
 const humanizedLength = document.getElementById('humanizedLength');
 
@@ -40,6 +42,9 @@ function initializeEventListeners() {
     
     // Copy button
     copyBtn.addEventListener('click', copyToClipboard);
+    
+    // Download button
+    downloadBtn.addEventListener('click', downloadText);
     
     // Keyboard shortcuts
     document.addEventListener('keydown', handleKeyboardShortcuts);
@@ -134,10 +139,14 @@ function displayHumanizedText(text) {
     
     outputArea.appendChild(contentDiv);
     
-    // Show copy button
+    // Show action buttons
     copyBtn.classList.remove('d-none');
+    downloadBtn.classList.remove('d-none');
     
-    // Show stats
+    // Show human status indicator
+    humanStatus.classList.remove('d-none');
+    
+    // Show analytics
     outputStats.classList.remove('d-none');
 }
 
@@ -181,14 +190,30 @@ function resetOutput() {
     outputArea.innerHTML = `
         <div class="empty-state">
             <div class="empty-icon">
-                <i class="fas fa-file-alt"></i>
+                <i class="fas fa-magic"></i>
             </div>
-            <h4>Ready to Humanize</h4>
-            <p>Enter your AI-generated text on the left and click "Humanize Content" to see the natural, human-like version appear here.</p>
+            <h4>Ready to Transform</h4>
+            <p>Your humanized content will appear here. The text will be completely undetectable by AI detection tools while maintaining all original meaning.</p>
+            <div class="empty-features">
+                <div class="feature-item">
+                    <i class="fas fa-shield-check"></i>
+                    <span>0% AI Detection</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-brain"></i>
+                    <span>Natural Language</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-copy"></i>
+                    <span>Easy Copy</span>
+                </div>
+            </div>
         </div>
     `;
     
     copyBtn.classList.add('d-none');
+    downloadBtn.classList.add('d-none');
+    humanStatus.classList.add('d-none');
     outputStats.classList.add('d-none');
     currentHumanizedText = '';
 }
@@ -240,6 +265,32 @@ function fallbackCopyToClipboard(text) {
     }
     
     document.body.removeChild(textArea);
+}
+
+function downloadText() {
+    if (!currentHumanizedText) {
+        showToast('error', 'No content to download.');
+        return;
+    }
+    
+    try {
+        const blob = new Blob([currentHumanizedText], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+        
+        a.href = url;
+        a.download = `humanized-content-${timestamp}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        showToast('success', 'Content downloaded successfully!');
+    } catch (error) {
+        console.error('Failed to download text:', error);
+        showToast('error', 'Failed to download content. Please try copying manually.');
+    }
 }
 
 function setLoadingState(isLoading) {
