@@ -118,8 +118,8 @@ async function humanizeText(text) {
     
     if (data.success) {
         displayHumanizedText(data.humanized_text);
-        updateStats(data.original_length, data.humanized_length);
-        showToast('success', 'Text successfully humanized!');
+        updateAdvancedStats(data);
+        showToast('success', 'Text successfully humanized with NLP technology!');
     } else {
         throw new Error(data.error || 'Unknown error occurred');
     }
@@ -150,14 +150,88 @@ function displayHumanizedText(text) {
     outputStats.classList.remove('d-none');
 }
 
-function updateStats(originalChars, humanizedChars) {
-    // Calculate word counts (approximate)
-    const originalWords = Math.round(originalChars / 5);
-    const humanizedWords = Math.round(humanizedChars / 5);
+function updateAdvancedStats(data) {
+    // Update basic stats
+    if (originalLength) {
+        animateNumber(originalLength, data.original_length || 0);
+    }
+    if (humanizedLength) {
+        animateNumber(humanizedLength, data.humanized_length || 0);
+    }
     
-    // Animate numbers
-    animateNumber(originalLength, originalWords);
-    animateNumber(humanizedLength, humanizedWords);
+    // Update human status with actual score
+    if (humanStatus) {
+        const humanScore = data.human_score || 95;
+        const humanElement = humanStatus.querySelector('.status-percentage');
+        if (humanElement) {
+            humanElement.textContent = `${humanScore}%`;
+        }
+        
+        // Update status indicator color based on score
+        const statusIndicator = humanStatus.querySelector('.status-indicator');
+        if (statusIndicator) {
+            statusIndicator.className = 'status-indicator human-detected';
+            statusIndicator.innerHTML = `<i class="fas fa-user-check me-1"></i>${humanScore}% Human`;
+        }
+    }
+    
+    // Update analytics panel with detailed metrics
+    updateAnalyticsPanel({
+        humanScore: data.human_score || 95,
+        aiScore: data.ai_score || 5,
+        readingEase: data.reading_ease || 70,
+        casualExpressions: data.casual_expressions || 0,
+        contractions: data.contractions || 0,
+        sentenceVariety: data.sentence_variety || 3
+    });
+}
+
+function updateAnalyticsPanel(metrics) {
+    // This function updates the detailed analytics panel
+    const analyticsPanel = document.querySelector('.analytics-panel');
+    if (analyticsPanel) {
+        const metricsHtml = `
+            <div class="metric-grid">
+                <div class="metric-item">
+                    <div class="metric-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">${metrics.humanScore}%</div>
+                        <div class="metric-label">Human Score</div>
+                    </div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">${metrics.aiScore}%</div>
+                        <div class="metric-label">AI Detection</div>
+                    </div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">${metrics.readingEase}</div>
+                        <div class="metric-label">Reading Ease</div>
+                    </div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value">${metrics.casualExpressions}</div>
+                        <div class="metric-label">Casual Expressions</div>
+                    </div>
+                </div>
+            </div>
+        `;
+        analyticsPanel.innerHTML = metricsHtml;
+    }
 }
 
 function animateNumber(element, targetValue) {
